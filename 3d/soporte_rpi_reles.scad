@@ -302,6 +302,22 @@ module etiqueta(texto, x, y, tam=4) {
                  font="Liberation Sans:style=Bold", $fn=24);
 }
 
+// Nombre del proyecto en letras góticas (relieve)
+module nombre_gotico() {
+    // Posición: centrado en la parte superior, dentro del margen
+    pos_x = base_largo / 2;
+    pos_y = base_ancho - margen - 2;
+    
+    translate([pos_x, pos_y, base_grosor - 0.5])
+        linear_extrude(1.5)  // relieve de 1.5mm
+            text("KinkMàtic", 
+                 size=14, 
+                 halign="center", 
+                 valign="top",
+                 font="Zainer:style=Gotico-Antiqua 96G",
+                 $fn=64);
+}
+
 // ============================================
 // MODELO PRINCIPAL
 // ============================================
@@ -319,6 +335,9 @@ module soporte_completo() {
             marco_fuente();
             torre_boton();
             guias_cables();
+            
+            // Nombre del proyecto en gótico
+            nombre_gotico();
         }
         agujeros_montaje_pared();
         agujero_boton_base();
