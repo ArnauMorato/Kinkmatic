@@ -66,7 +66,7 @@ guia_grosor = 2;
 // ============================================
 // PARÁMETROS - BASE
 // ============================================
-base_grosor = 3;
+base_grosor = 4;  // 4mm para mejor rigidez
 margen = 10;
 separacion = 12;
 radio_esquinas = 5;
@@ -120,7 +120,7 @@ module base_redondeada(largo, ancho, alto, radio) {
 module separador(d_ext, d_int, altura) {
     difference() {
         cylinder(h=altura, d=d_ext, $fn=32);
-        translate([0, 0, -1]) cylinder(h=altura+2, d=d_int, $fn=32);
+        translate([0, 0, 0]) cylinder(h=altura+1, d=d_int, $fn=32);
     }
 }
 
@@ -146,8 +146,8 @@ module agujeros_rpi() {
         translate([rpi_pos_x + pos[0], rpi_pos_y + pos[1], 0]) {
             translate([0, 0, base_grosor])
                 separador(diametro_separador, diametro_tornillo, altura_separador);
-            translate([0, 0, -1])
-                cylinder(h=base_grosor+2, d=diametro_tornillo, $fn=24);
+            translate([0, 0, 0])
+                cylinder(h=base_grosor+1, d=diametro_tornillo, $fn=24);
         }
     }
 }
@@ -163,8 +163,8 @@ module agujeros_rele() {
         translate([rele_pos_x + pos[0], rele_pos_y + pos[1], 0]) {
             translate([0, 0, base_grosor])
                 separador(diametro_separador, diametro_tornillo, altura_separador);
-            translate([0, 0, -1])
-                cylinder(h=base_grosor+2, d=diametro_tornillo, $fn=24);
+            translate([0, 0, 0])
+                cylinder(h=base_grosor+1, d=diametro_tornillo, $fn=24);
         }
     }
 }
@@ -183,9 +183,9 @@ module hembra_pata() {
         // Cilindro exterior
         cylinder(h=ev_hembra_altura, d=d_ext, $fn=48);
         
-        // Agujero interior para la pata
-        translate([0, 0, -1]) 
-            cylinder(h=ev_hembra_altura+2, d=d_int, $fn=48);
+        // Agujero interior para la pata (no pasante, fondo cerrado)
+        translate([0, 0, 2]) 
+            cylinder(h=ev_hembra_altura, d=d_int, $fn=48);
         
         // 4 ranuras en diagonal (45°), solo hacia dentro desde el exterior
         for (ang = [45, 135, 225, 315]) {
@@ -217,8 +217,8 @@ module marco_fuente() {
             cube([fuente_zona_largo, fuente_zona_ancho, fuente_marco_altura]);
             
             // Hueco interior para la fuente
-            translate([fuente_marco_grosor, fuente_marco_grosor, -1])
-                cube([fuente_largo, fuente_ancho, fuente_marco_altura + 2]);
+            translate([fuente_marco_grosor, fuente_marco_grosor, 0])
+                cube([fuente_largo, fuente_ancho, fuente_marco_altura + 1]);
         }
     }
 }
@@ -238,8 +238,8 @@ module torre_boton() {
         translate([0, 0, boton_torre_altura - aro_altura])
             difference() {
                 cylinder(h=aro_altura, d=d_ext, $fn=48);
-                translate([0, 0, -1])
-                    cylinder(h=aro_altura + 2, d=d_int, $fn=48);
+                translate([0, 0, 0])
+                    cylinder(h=aro_altura + 1, d=d_int, $fn=48);
             }
         
         // 4 patas que sostienen el aro
@@ -261,8 +261,8 @@ module agujeros_montaje_pared() {
             [base_largo - offset_m, base_ancho - offset_m]
         ];
         for (pos = posiciones) {
-            translate([pos[0], pos[1], -1])
-                cylinder(h=base_grosor+2, d=diametro_montaje, $fn=24);
+            translate([pos[0], pos[1], 0])
+                cylinder(h=base_grosor+1, d=diametro_montaje, $fn=24);
         }
     }
 }
