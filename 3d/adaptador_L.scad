@@ -4,259 +4,148 @@
  * - Lado B: Rosca NATO 40mm (macho exterior)
  */
 
+$fn = 48;
+
 // ============================================
 // PARÁMETROS - ROSCA AGUA G3/4" (26mm)
 // ============================================
-// Rosca hembra interior para entrada de electroválvula
-agua_diametro_ext = 26.5;      // Diámetro exterior de la rosca macho que entra
-agua_diametro_int = 24;        // Diámetro interior del paso
-agua_profundidad = 15;         // Profundidad de la rosca hembra
+agua_diametro = 26.5;          // Diámetro interior rosca hembra
+agua_profundidad = 15;         // Profundidad de la rosca
 agua_paso = 1.814;             // Paso de rosca (14 TPI)
-agua_pared = 3;                // Grosor de pared alrededor de la rosca
+agua_pared = 4;                // Grosor de pared
 
 // ============================================
 // PARÁMETROS - ROSCA NATO 40mm
 // ============================================
-// Rosca macho exterior para conexión NATO
-nato_diametro_ext = 40;        // Diámetro exterior de la rosca
-nato_diametro_int = 36;        // Diámetro interior
-nato_longitud = 20;            // Longitud del macho roscado
+nato_diametro = 40;            // Diámetro exterior de la rosca
+nato_base = 37;                // Diámetro base del hilo
+nato_longitud = 18;            // Longitud del macho roscado
 nato_paso = 3.629;             // Paso de rosca NATO (1/7")
 
 // ============================================
-// PARÁMETROS - CODO
+// PARÁMETROS GENERALES
 // ============================================
-codo_radio = 20;               // Radio interior del codo
-paso_diametro = 20;            // Diámetro del paso interior
+paso_interior = 16;            // Diámetro del conducto
+espesor_base = 6;              // Fondo cerrado
 
 // ============================================
-// MÓDULOS
+// Rosca interior (hembra) simplificada pero visible
 // ============================================
-
-// Rosca helicoidal simplificada (perfil triangular)
-module rosca_exterior(diametro, paso, longitud, profundidad_hilo=1) {
-    difference() {
-        cylinder(h=longitud, d=diametro, $fn=64);
-        
-        // Crear surcos helicoidales
-        for (i = [0 : paso : longitud]) {
-            translate([0, 0, i])
-                linear_extrude(height=paso*0.6, twist=0)
-                    difference() {
-                        circle(d=diametro + 1, $fn=64);
-                        circle(d=diametro - profundidad_hilo*2, $fn=64);
-                    }
-        }
+module rosca_hembra(diametro, paso, longitud) {
+    n_hilos = floor(longitud / paso);
+    for (i = [1 : n_hilos - 1]) {
+        translate([0, 0, i * paso])
+            difference() {
+                cylinder(h=paso * 0.4, d=diametro + 2);
+                cylinder(h=paso * 0.4, d=diametro - 1.5);
+            }
     }
 }
 
-// Rosca interior (hembra) - surcos en el interior
-module rosca_interior(diametro, paso, longitud, profundidad_hilo=1) {
-    // Los surcos se hacen restando del cilindro hueco
-    for (i = [0 : paso : longitud]) {
-        translate([0, 0, i])
-            rotate_extrude($fn=64)
-                translate([diametro/2 - profundidad_hilo, 0, 0])
-                    polygon([
-                        [0, 0],
-                        [profundidad_hilo*1.2, paso*0.3],
-                        [profundidad_hilo*1.2, paso*0.7],
-                        [0, paso]
-                    ]);
-    }
-}
-
-// Entrada hembra para rosca de agua
-module entrada_agua() {
-    difference() {
-        // Cuerpo exterior
-        cylinder(h=agua_profundidad, d=agua_diametro_ext + agua_pared*2, $fn=64);
-        
-        // Hueco interior con rosca
-        translate([0, 0, -1])
-            cylinder(h=agua_profundidad + 2, d=agua_diametro_ext, $fn=64);
-        
-        // Surcos de rosca interior (simplificados)
-        rosca_interior(agua_diametro_ext, agua_paso, agua_profundidad, 0.8);
-    }
-}
-
-// Salida macho con rosca NATO
-module salida_nato() {
-    // Cuerpo con rosca exterior
-    difference() {
-        union() {
-            // Base/collar
-            cylinder(h=5, d=nato_diametro_ext + 6, $fn=64);
-            
-            // Parte roscada
-            translate([0, 0, 5])
-                cylinder(h=nato_longitud, d=nato_diametro_ext, $fn=64);
-        }
-        
-        // Paso interior
-        translate([0, 0, -1])
-            cylinder(h=nato_longitud + 7, d=paso_diametro, $fn=64);
+// ============================================
+// Rosca exterior (macho) NATO simplificada pero visible
+// ============================================
+module rosca_macho_nato() {
+    n_hilos = floor(nato_longitud / nato_paso);
+    
+    // Cilindro base
+    cylinder(h=nato_longitud, d=nato_base);
+    
+    // Hilos de rosca
+    for (i = [0 : n_hilos - 1]) {
+        translate([0, 0, i * nato_paso + nato_paso * 0.3])
+            difference() {
+                cylinder(h=nato_paso * 0.5, d=nato_diametro);
+                translate([0, 0, -0.1])
+                    cylinder(h=nato_paso * 0.5 + 0.2, d=nato_base - 0.5);
+            }
     }
     
-    // Añadir perfil de rosca exterior (simplificado)
-    translate([0, 0, 5]) {
+    // Punta redondeada
+    translate([0, 0, nato_longitud])
         difference() {
-            cylinder(h=nato_longitud, d=nato_diametro_ext, $fn=64);
-            cylinder(h=nato_longitud, d=nato_diametro_ext - 2, $fn=64);
-            
-            // Surcos helicoidales
-            for (i = [0 : nato_paso : nato_longitud]) {
-                translate([0, 0, i])
-                    rotate_extrude($fn=64)
-                        translate([nato_diametro_ext/2 - 1.5, 0, 0])
-                            polygon([
-                                [0, 0],
-                                [2, nato_paso*0.4],
-                                [2, nato_paso*0.6],
-                                [0, nato_paso]
-                            ]);
-            }
+            sphere(d=nato_base);
+            translate([0, 0, -nato_base])
+                cube(nato_base * 2, center=true);
+            cylinder(h=nato_base, d=paso_interior);
         }
-    }
-}
-
-// Codo de 90 grados
-module codo_90() {
-    rotate_extrude(angle=90, $fn=64)
-        translate([codo_radio + paso_diametro/2, 0, 0])
-            circle(d=paso_diametro + agua_pared*2, $fn=32);
-}
-
-// Paso interior del codo
-module codo_90_interior() {
-    rotate_extrude(angle=90, $fn=64)
-        translate([codo_radio + paso_diametro/2, 0, 0])
-            circle(d=paso_diametro, $fn=32);
 }
 
 // ============================================
 // MODELO PRINCIPAL
 // ============================================
-
 module adaptador_L() {
+    
+    d_cuerpo_agua = agua_diametro + agua_pared * 2;
+    d_cuerpo_nato = nato_diametro + 10;
+    altura = agua_profundidad + espesor_base;
+    offset_nato = d_cuerpo_agua / 2 + 3;
+    
     difference() {
         union() {
-            // Entrada agua (vertical, arriba)
-            translate([0, 0, codo_radio + paso_diametro/2 + agua_pared])
-                entrada_agua();
+            // Cuerpo vertical (entrada agua)
+            cylinder(h=altura, d=d_cuerpo_agua);
             
-            // Codo
-            translate([codo_radio + paso_diametro/2, 0, codo_radio + paso_diametro/2 + agua_pared])
-                rotate([0, 90, 0])
-                    rotate([0, 0, -90])
-                        codo_90();
-            
-            // Salida NATO (horizontal)
-            translate([codo_radio + paso_diametro/2 + agua_pared, 0, 0])
-                rotate([-90, 0, 0])
-                    rotate([0, 90, 0])
-                        salida_nato();
-        }
-        
-        // Paso interior completo
-        // Vertical
-        translate([0, 0, codo_radio + paso_diametro/2])
-            cylinder(h=agua_profundidad + agua_pared + 5, d=paso_diametro, $fn=64);
-        
-        // Codo interior
-        translate([codo_radio + paso_diametro/2, 0, codo_radio + paso_diametro/2 + agua_pared])
-            rotate([0, 90, 0])
-                rotate([0, 0, -90])
-                    codo_90_interior();
-        
-        // Horizontal
-        translate([codo_radio + paso_diametro/2, 0, 0])
-            rotate([0, 90, 0])
-                cylinder(h=nato_longitud + 10, d=paso_diametro, $fn=64);
-    }
-}
-
-// Versión simplificada más robusta
-module adaptador_L_simple() {
-    difference() {
-        union() {
-            // Bloque principal en L
+            // Esquina reforzada hacia NATO
             hull() {
-                // Parte vertical (entrada agua)
-                translate([0, 0, 0])
-                    cylinder(h=agua_profundidad + 10, d=agua_diametro_ext + agua_pared*2, $fn=64);
-                
-                // Esquina
-                translate([20, 0, 0])
-                    cylinder(h=10, d=agua_diametro_ext + agua_pared*2, $fn=64);
+                cylinder(h=espesor_base, d=d_cuerpo_agua);
+                translate([offset_nato, 0, 0])
+                    cylinder(h=espesor_base, d=d_cuerpo_nato);
             }
             
-            // Parte horizontal (salida NATO)
-            translate([20, 0, 0])
+            // Collar de transición
+            translate([offset_nato, 0, 0])
                 rotate([0, 90, 0])
-                    translate([0, 0, 0]) {
-                        // Collar
-                        cylinder(h=8, d=nato_diametro_ext + 6, $fn=64);
-                        // Parte roscada NATO
-                        translate([0, 0, 8])
-                            cylinder(h=nato_longitud, d=nato_diametro_ext, $fn=64);
-                    }
+                    cylinder(h=6, d=d_cuerpo_nato);
+            
+            // Rosca NATO macho
+            translate([offset_nato + 6, 0, 0])
+                rotate([0, 90, 0])
+                    rosca_macho_nato();
         }
         
-        // Hueco rosca agua (hembra) - entrada vertical
-        translate([0, 0, agua_profundidad + 10 - agua_profundidad + 1])
-            cylinder(h=agua_profundidad + 1, d=agua_diametro_ext + 0.5, $fn=64);
+        // === HUECO ROSCA HEMBRA (agua) ===
+        translate([0, 0, espesor_base])
+            cylinder(h=agua_profundidad + 1, d=agua_diametro + 0.3);
         
-        // Paso interior vertical
-        translate([0, 0, -1])
-            cylinder(h=agua_profundidad + 15, d=paso_diametro, $fn=64);
+        // Surcos de rosca hembra
+        translate([0, 0, espesor_base])
+            rosca_hembra(agua_diametro + 0.3, agua_paso, agua_profundidad);
         
-        // Paso interior horizontal
-        translate([20, 0, 0])
+        // Chaflán entrada
+        translate([0, 0, altura - 2])
+            cylinder(h=3, d1=agua_diametro, d2=agua_diametro + 3);
+        
+        // === CONDUCTO INTERIOR ===
+        // Vertical
+        translate([0, 0, 2])
+            cylinder(h=espesor_base, d=paso_interior);
+        
+        // Horizontal
+        translate([-2, 0, espesor_base / 2])
             rotate([0, 90, 0])
-                translate([0, 0, -25])
-                    cylinder(h=nato_longitud + 35, d=paso_diametro, $fn=64);
+                cylinder(h=offset_nato + 6 + nato_longitud + 20, d=paso_interior);
         
-        // Conexión diagonal interior (esquina redondeada)
-        translate([10, 0, 5])
-            sphere(d=paso_diametro + 5, $fn=32);
+        // Esquina suavizada
+        translate([offset_nato / 3, 0, espesor_base / 2 + 1])
+            sphere(d=paso_interior + 2);
     }
-    
-    // Añadir perfil de rosca NATO (exterior, simplificado)
-    translate([20, 0, 0])
-        rotate([0, 90, 0])
-            translate([0, 0, 8])
-                difference() {
-                    cylinder(h=nato_longitud, d=nato_diametro_ext, $fn=64);
-                    cylinder(h=nato_longitud, d=nato_diametro_ext - 3, $fn=64);
-                    
-                    // Surcos de rosca
-                    for (i = [0 : nato_paso : nato_longitud]) {
-                        translate([0, 0, i])
-                            difference() {
-                                cylinder(h=nato_paso*0.5, d=nato_diametro_ext + 1, $fn=64);
-                                cylinder(h=nato_paso*0.5, d=nato_diametro_ext - 2, $fn=64);
-                            }
-                    }
-                }
 }
 
-// Renderizar versión simple
-// Orientado con la base del collar NATO en Z=0
-adaptador_L_simple();
+adaptador_L();
 
 // ============================================
 // INFORMACIÓN
 // ============================================
-echo("╔════════════════════════════════════════════════╗");
-echo("║   ADAPTADOR EN L - AGUA A NATO                 ║");
-echo("╠════════════════════════════════════════════════╣");
-echo("║ Entrada (arriba):                              ║");
-echo(str("║   Rosca hembra agua: Ø", agua_diametro_ext, "mm (G3/4\")"));
+echo("╔══════════════════════════════════════════════════╗");
+echo("║   ADAPTADOR EN L - AGUA A NATO                   ║");
+echo("╠══════════════════════════════════════════════════╣");
+echo("║ Entrada (arriba):                                ║");
+echo(str("║   Rosca HEMBRA agua: Ø", agua_diametro, "mm (G3/4\")"));
 echo(str("║   Profundidad: ", agua_profundidad, "mm"));
-echo("║ Salida (lateral):                              ║");
-echo(str("║   Rosca macho NATO: Ø", nato_diametro_ext, "mm"));
+echo("║ Salida (lateral):                                ║");
+echo(str("║   Rosca MACHO NATO: Ø", nato_diametro, "mm"));
 echo(str("║   Longitud: ", nato_longitud, "mm"));
-echo("║ Paso interior: Ø20mm                           ║");
-echo("╚════════════════════════════════════════════════╝");
+echo(str("║ Paso interior: Ø", paso_interior, "mm"));
+echo("║ Fondo: CERRADO                                   ║");
+echo("╚══════════════════════════════════════════════════╝");
