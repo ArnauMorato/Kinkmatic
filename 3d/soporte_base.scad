@@ -46,7 +46,7 @@ fuente_marco_grosor = 3;
 // PARÁMETROS - BASE
 // ============================================
 base_grosor = 4;
-margen = 8;
+margen = 4;  // Reducido para caber en la cama
 separacion = 10;
 radio_esquinas = 3;
 
