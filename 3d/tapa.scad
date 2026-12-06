@@ -142,15 +142,15 @@ module ventilacion() {
 }
 
 module ranuras_laterales() {
-    // 4 ranuras horizontales (16mm ancho x 10mm alto), una al lado de otra
-    total_ancho = ranura_cantidad * ranura_ancho + (ranura_cantidad - 1) * ranura_separacion;
+    // 4 ranuras de 10mm ancho x 16mm alto, una al lado de otra
+    total_ancho = ranura_cantidad * ranura_alto_vent + (ranura_cantidad - 1) * ranura_separacion;
     inicio_y = (tapa_ancho - total_ancho) / 2;
     altura_z = pared_altura / 2;  // centradas en altura
     
     for (i = [0 : ranura_cantidad - 1]) {
-        pos_y = inicio_y + i * (ranura_ancho + ranura_separacion);
-        translate([-1, pos_y, altura_z - ranura_alto_vent/2])
-            cube([pared_grosor + 2, ranura_ancho, ranura_alto_vent]);
+        pos_y = inicio_y + i * (ranura_alto_vent + ranura_separacion);
+        translate([-1, pos_y, altura_z - ranura_ancho/2])
+            cube([pared_grosor + 2, ranura_alto_vent, ranura_ancho]);
     }
 }
 
