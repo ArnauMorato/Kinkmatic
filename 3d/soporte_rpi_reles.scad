@@ -152,7 +152,20 @@ module agujeros_rpi() {
     }
 }
 
+// Separador con agujero piloto para tornillo autorroscante (no pasante)
+module separador_roscable(d_ext, altura, d_piloto, profundidad_piloto) {
+    difference() {
+        cylinder(h=altura, d=d_ext, $fn=32);
+        // Agujero piloto solo en la parte superior (para autorroscar)
+        translate([0, 0, altura - profundidad_piloto])
+            cylinder(h=profundidad_piloto + 1, d=d_piloto, $fn=24);
+    }
+}
+
 module agujeros_rele() {
+    d_piloto = 2.5;           // Para tornillos M3 autorroscantes
+    profundidad = 8;          // Profundidad del agujero piloto
+    
     posiciones = [
         [rele_offset_x, rele_offset_y],
         [rele_offset_x + rele_agujeros_x, rele_offset_y],
@@ -160,11 +173,8 @@ module agujeros_rele() {
         [rele_offset_x + rele_agujeros_x, rele_offset_y + rele_agujeros_y]
     ];
     for (pos = posiciones) {
-        translate([rele_pos_x + pos[0], rele_pos_y + pos[1], 0]) {
-            translate([0, 0, base_grosor])
-                separador(diametro_separador, diametro_tornillo, altura_separador);
-            translate([0, 0, 0])
-                cylinder(h=base_grosor+1, d=diametro_tornillo, $fn=24);
+        translate([rele_pos_x + pos[0], rele_pos_y + pos[1], base_grosor]) {
+            separador_roscable(diametro_separador, altura_separador, d_piloto, profundidad);
         }
     }
 }
