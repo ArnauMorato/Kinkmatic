@@ -109,10 +109,10 @@ module agujero_boton() {
 }
 
 module agujero_lateral() {
-    // Lado derecho, centrado en altura
-    translate([tapa_largo, tapa_ancho / 2, pared_altura / 2])
-        rotate([0, 90, 0])
-            cylinder(h=pared_grosor * 2, d=agujero_lateral_diametro, center=true, $fn=48);
+    // Lateral frontal (Y=0), alineado con la posición de las patas de la E.V.
+    translate([ev_pos_x, -1, pared_altura / 2])
+        rotate([-90, 0, 0])
+            cylinder(h=pared_grosor + 2, d=agujero_lateral_diametro, $fn=48);
 }
 
 module agujeros_valvula() {
