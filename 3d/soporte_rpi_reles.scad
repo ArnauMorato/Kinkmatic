@@ -223,19 +223,30 @@ module marco_fuente() {
     }
 }
 
+// Soporte para botón: aro suspendido con 4 patas (accesible por debajo)
 module torre_boton() {
+    aro_grosor = 4;           // grosor del aro
+    aro_altura = 6;           // altura del aro
+    pata_ancho = 4;           // ancho de cada pata
+    pata_grosor = 3;          // grosor de cada pata
+    
+    d_ext = boton_diametro + boton_tolerancia + aro_grosor * 2;
+    d_int = boton_diametro + boton_tolerancia;
+    
     translate([boton_pos_x, boton_pos_y, base_grosor]) {
-        difference() {
-            cylinder(h=boton_torre_altura, d=boton_torre_diametro, $fn=48);
-            translate([0, 0, -1])
-                cylinder(h=boton_torre_altura + base_grosor + 2, 
-                        d=boton_diametro + boton_tolerancia, $fn=48);
-        }
-        // Refuerzos
-        for (ang = [0, 90, 180, 270]) {
+        // Aro superior donde se enrosca el botón
+        translate([0, 0, boton_torre_altura - aro_altura])
+            difference() {
+                cylinder(h=aro_altura, d=d_ext, $fn=48);
+                translate([0, 0, -1])
+                    cylinder(h=aro_altura + 2, d=d_int, $fn=48);
+            }
+        
+        // 4 patas que sostienen el aro
+        for (ang = [45, 135, 225, 315]) {
             rotate([0, 0, ang])
-                translate([boton_torre_diametro/2 - 2, -2, 0])
-                    cube([5, 4, boton_torre_altura * 0.4]);
+                translate([d_ext/2 - pata_ancho/2 - 1, -pata_grosor/2, 0])
+                    cube([pata_ancho, pata_grosor, boton_torre_altura - aro_altura + 1]);
         }
     }
 }
@@ -256,9 +267,10 @@ module agujeros_montaje_pared() {
     }
 }
 
+// Ya no necesitamos agujero en la base - el botón se accede por arriba
+// y el espacio debajo está libre gracias a las 4 patas
 module agujero_boton_base() {
-    translate([boton_pos_x, boton_pos_y, -1])
-        cylinder(h=base_grosor+2, d=boton_diametro + boton_tolerancia, $fn=48);
+    // Vacío intencionalmente - sin agujero en la base
 }
 
 // Guías de cables estratégicas
@@ -302,20 +314,21 @@ module etiqueta(texto, x, y, tam=4) {
                  font="Liberation Sans:style=Bold", $fn=24);
 }
 
-// Nombre del proyecto en letras góticas (relieve)
+// Nombre del proyecto en letras góticas (relieve) - en el margen lateral
 module nombre_gotico() {
-    // Posición: centrado en la parte superior, dentro del margen
-    pos_x = base_largo / 2;
-    pos_y = base_ancho - margen - 2;
+    // Posición: margen derecho, texto vertical
+    pos_x = base_largo - margen/2 - 1;
+    pos_y = base_ancho / 2;
     
     translate([pos_x, pos_y, base_grosor - 0.5])
-        linear_extrude(1.5)  // relieve de 1.5mm
-            text("KinkMàtic", 
-                 size=14, 
-                 halign="center", 
-                 valign="top",
-                 font="Zainer:style=Gotico-Antiqua 96G",
-                 $fn=64);
+        rotate([0, 0, -90])  // texto vertical
+            linear_extrude(1.5)
+                text("Kinkmatic", 
+                     size=10, 
+                     halign="center", 
+                     valign="center",
+                     font="Zainer:style=Gotico-Antiqua 96G",
+                     $fn=64);
 }
 
 // ============================================
