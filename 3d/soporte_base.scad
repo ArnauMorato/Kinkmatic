@@ -142,14 +142,6 @@ module hembra_pata() {
     }
 }
 
-// Solapa mecánica simple (L invertida) para enganchar la tapa
-module solapa_borde() {
-    // Poste vertical
-    cube([solapa_largo, solapa_grosor, solapa_alto]);
-    // Pestaña horizontal hacia adentro (enganche)
-    translate([0, solapa_grosor, solapa_alto - solapa_pestana])
-        cube([solapa_largo, solapa_pestana, solapa_pestana]);
-}
 
 // ============================================
 // COMPONENTES
@@ -194,28 +186,6 @@ module soporte_electrovalvula() {
     }
 }
 
-module solapas_tapa() {
-    // 4 solapas en los BORDES EXTERIORES de la base
-    // La pestaña apunta hacia el interior de la base
-    
-    // Borde inferior (Y=0) - izquierda
-    translate([margen + 40, 0, base_grosor])
-        solapa_borde();
-    
-    // Borde inferior (Y=0) - derecha (antes de E.V.)
-    translate([base_largo - ev_zona_lado - margen - 30, 0, base_grosor])
-        solapa_borde();
-    
-    // Borde superior (Y=base_ancho) - izquierda
-    translate([margen + 40, base_ancho - solapa_grosor, base_grosor])
-        mirror([0, 1, 0]) translate([0, -solapa_grosor, 0])
-            solapa_borde();
-    
-    // Borde superior (Y=base_ancho) - derecha
-    translate([base_largo - margen - 60, base_ancho - solapa_grosor, base_grosor])
-        mirror([0, 1, 0]) translate([0, -solapa_grosor, 0])
-            solapa_borde();
-}
 
 // ============================================
 // MODELO PRINCIPAL
@@ -230,9 +200,6 @@ module base_completa() {
     marco_rpi();
     separadores_rele();
     soporte_electrovalvula();
-    
-    // Solapas para la tapa
-    solapas_tapa();
 }
 
 base_completa();
