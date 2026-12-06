@@ -110,8 +110,8 @@ module agujero_boton() {
 
 module agujero_lateral() {
     // Lateral frontal (Y=0), alineado con la posición de las patas de la E.V.
-    // Centro 14mm por debajo de donde acaban los soportes
-    translate([ev_pos_x, -1, ev_hembra_altura - 14])
+    // Centro 5mm por debajo del final del soporte (ev_hembra_altura - 5)
+    translate([ev_pos_x, -1, ev_hembra_altura - 5])
         rotate([-90, 0, 0])
             cylinder(h=pared_grosor + 2, d=agujero_lateral_diametro, $fn=48);
 }
