@@ -46,8 +46,8 @@ fuente_marco_grosor = 3;
 // PARÁMETROS - BASE
 // ============================================
 base_grosor = 4;
-margen = 4;  // Reducido para caber en la cama
-separacion = 10;
+margen = 2;  // Mínimo para caber en cama 220x220
+separacion = 4;  // Reducido
 radio_esquinas = 3;
 
 diametro_tornillo = 3;

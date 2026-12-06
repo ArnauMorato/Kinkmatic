@@ -13,8 +13,8 @@ rpi_carcasa_largo = 95;
 rpi_carcasa_ancho = 64;
 rpi_marco_grosor = 2;
 rele_ancho = 50;
-separacion = 10;
-margen = 4;  // Reducido para caber en la cama
+separacion = 4;  // Reducido
+margen = 2;  // Mínimo para caber en cama 255x255
 
 ev_pata_diametro = 7.2;
 ev_hembra_diametro_ext = ev_pata_diametro + 5;
