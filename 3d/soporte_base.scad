@@ -142,23 +142,13 @@ module hembra_pata() {
     }
 }
 
-// Solapa mecánica para enganchar la tapa (vertical, hacia arriba)
-module solapa() {
-    // Poste vertical con pestaña
-    difference() {
-        union() {
-            // Poste
-            cube([solapa_grosor, solapa_largo, solapa_alto]);
-            // Pestaña hacia afuera (hacia el centro de la base)
-            translate([solapa_grosor, 0, solapa_alto - solapa_pestana])
-                cube([solapa_pestana, solapa_largo, solapa_pestana]);
-        }
-        // Bisel para facilitar inserción
-        translate([solapa_grosor + solapa_pestana, -1, solapa_alto])
-            rotate([-90, 0, 0])
-                linear_extrude(solapa_largo + 2)
-                    polygon([[0,0], [-solapa_pestana*1.5, 0], [0, solapa_pestana*1.5]]);
-    }
+// Solapa mecánica simple (L invertida) para enganchar la tapa
+module solapa_borde() {
+    // Poste vertical
+    cube([solapa_largo, solapa_grosor, solapa_alto]);
+    // Pestaña horizontal hacia adentro (enganche)
+    translate([0, solapa_grosor, solapa_alto - solapa_pestana])
+        cube([solapa_largo, solapa_pestana, solapa_pestana]);
 }
 
 // ============================================
@@ -206,26 +196,25 @@ module soporte_electrovalvula() {
 
 module solapas_tapa() {
     // 4 solapas en los BORDES EXTERIORES de la base
+    // La pestaña apunta hacia el interior de la base
     
-    // Borde inferior - izquierda
-    translate([margen + 30, 0, base_grosor])
-        rotate([0, 0, 90])
-            solapa();
+    // Borde inferior (Y=0) - izquierda
+    translate([margen + 40, 0, base_grosor])
+        solapa_borde();
     
-    // Borde inferior - derecha (antes de E.V.)
-    translate([base_largo - ev_zona_lado - margen - 20, 0, base_grosor])
-        rotate([0, 0, 90])
-            solapa();
+    // Borde inferior (Y=0) - derecha (antes de E.V.)
+    translate([base_largo - ev_zona_lado - margen - 30, 0, base_grosor])
+        solapa_borde();
     
-    // Borde superior - izquierda
-    translate([margen + 30 + solapa_largo, base_ancho, base_grosor])
-        rotate([0, 0, -90])
-            solapa();
+    // Borde superior (Y=base_ancho) - izquierda
+    translate([margen + 40, base_ancho - solapa_grosor, base_grosor])
+        mirror([0, 1, 0]) translate([0, -solapa_grosor, 0])
+            solapa_borde();
     
-    // Borde superior - derecha
-    translate([base_largo - margen - 40 + solapa_largo, base_ancho, base_grosor])
-        rotate([0, 0, -90])
-            solapa();
+    // Borde superior (Y=base_ancho) - derecha
+    translate([base_largo - margen - 60, base_ancho - solapa_grosor, base_grosor])
+        mirror([0, 1, 0]) translate([0, -solapa_grosor, 0])
+            solapa_borde();
 }
 
 // ============================================

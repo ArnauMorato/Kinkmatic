@@ -125,22 +125,32 @@ module agujeros_valvula() {
 
 module ranuras_solapas() {
     // Ranuras en los BORDES que coinciden con las solapas de la base
+    // Las ranuras atraviesan las paredes para permitir que las solapas encajen
     
-    // Borde inferior - izquierda
-    translate([margen + 30 - tolerancia, -1, 0])
-        cube([ranura_largo, pared_grosor + 2, ranura_alto]);
+    solapa_largo_base = 15;
+    solapa_grosor_base = 3;
+    solapa_pestana_base = 2;
+    holgura = 0.5;
     
-    // Borde inferior - derecha
-    translate([tapa_largo - ev_zona_lado - margen - 20 - tolerancia, -1, 0])
-        cube([ranura_largo, pared_grosor + 2, ranura_alto]);
+    ranura_x = solapa_largo_base + holgura * 2;
+    ranura_y = solapa_grosor_base + solapa_pestana_base + holgura;
+    ranura_z = 12;  // altura de la ranura
     
-    // Borde superior - izquierda
-    translate([margen + 30 - tolerancia, tapa_ancho - pared_grosor - 1, 0])
-        cube([ranura_largo, pared_grosor + 2, ranura_alto]);
+    // Borde inferior - izquierda (coincide con base)
+    translate([margen + 40 - holgura, -1, 0])
+        cube([ranura_x, pared_grosor + 2, ranura_z]);
     
-    // Borde superior - derecha
-    translate([tapa_largo - margen - 40 - tolerancia, tapa_ancho - pared_grosor - 1, 0])
-        cube([ranura_largo, pared_grosor + 2, ranura_alto]);
+    // Borde inferior - derecha (coincide con base)
+    translate([tapa_largo - ev_zona_lado - margen - 30 - holgura, -1, 0])
+        cube([ranura_x, pared_grosor + 2, ranura_z]);
+    
+    // Borde superior - izquierda (coincide con base)
+    translate([margen + 40 - holgura, tapa_ancho - pared_grosor - 1, 0])
+        cube([ranura_x, pared_grosor + 2, ranura_z]);
+    
+    // Borde superior - derecha (coincide con base)
+    translate([tapa_largo - margen - 60 - holgura, tapa_ancho - pared_grosor - 1, 0])
+        cube([ranura_x, pared_grosor + 2, ranura_z]);
 }
 
 module ventilacion() {
