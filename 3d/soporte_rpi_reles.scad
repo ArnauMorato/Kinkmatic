@@ -29,7 +29,7 @@ rele_offset_y = (rele_ancho - rele_agujeros_y) / 2;
 // ============================================
 ev_pata_diametro = 5.2;
 ev_pata_tolerancia = 0.3;
-ev_hembra_altura = 25;
+ev_hembra_altura = 35;  // elevado para mejor acceso
 ev_hembra_diametro_ext = ev_pata_diametro + 5;  // pared más gruesa
 ev_patas_distancia = 25;
 ev_cruz_grosor = 1.5;
@@ -287,10 +287,10 @@ module guias_cables() {
     translate([ev_pos_x, rele_pos_y - separacion/2, base_grosor])
         guia_cable();
     
-    // Laterales
-    translate([margen/2 + 3, rele_pos_y + rele_ancho/2, base_grosor])
+    // Laterales (movidas para no colisionar con el texto)
+    translate([margen + 5, fila3_y + 30, base_grosor])
         rotate([0, 0, 90]) guia_cable();
-    translate([base_largo - margen/2 - 3, rele_pos_y + rele_ancho/2, base_grosor])
+    translate([base_largo - margen - 5, rele_pos_y + rele_ancho/2, base_grosor])
         rotate([0, 0, 90]) guia_cable();
     
     // Junto al botón
@@ -314,14 +314,14 @@ module etiqueta(texto, x, y, tam=4) {
                  font="Liberation Sans:style=Bold", $fn=24);
 }
 
-// Nombre del proyecto en letras góticas (relieve) - en el margen lateral
+// Nombre del proyecto en letras góticas (relieve) - en el margen lateral izquierdo
 module nombre_gotico() {
-    // Posición: margen derecho, texto vertical
-    pos_x = base_largo - margen/2 - 1;
+    // Posición: margen izquierdo, texto vertical (sin colisión con guías)
+    pos_x = margen/2 + 2;
     pos_y = base_ancho / 2;
     
     translate([pos_x, pos_y, base_grosor - 0.5])
-        rotate([0, 0, -90])  // texto vertical
+        rotate([0, 0, 90])  // texto vertical, leyendo de abajo a arriba
             linear_extrude(1.5)
                 text("Kinkmatic", 
                      size=10, 
