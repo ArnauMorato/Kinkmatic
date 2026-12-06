@@ -205,24 +205,27 @@ module soporte_electrovalvula() {
 }
 
 module solapas_tapa() {
-    // 4 solapas en las esquinas interiores
-    offset_esquina = 15;
+    // 4 solapas en los BORDES EXTERIORES de la base
     
-    // Esquina inferior izquierda
-    translate([offset_esquina, offset_esquina, base_grosor])
-        solapa();
+    // Borde inferior - izquierda
+    translate([margen + 30, 0, base_grosor])
+        rotate([0, 0, 90])
+            solapa();
     
-    // Esquina inferior derecha (evitando E.V.)
-    translate([rele_pos_x + rele_largo + 10, offset_esquina, base_grosor])
-        solapa();
+    // Borde inferior - derecha (antes de E.V.)
+    translate([base_largo - ev_zona_lado - margen - 20, 0, base_grosor])
+        rotate([0, 0, 90])
+            solapa();
     
-    // Esquina superior izquierda
-    translate([offset_esquina, base_ancho - offset_esquina - solapa_largo, base_grosor])
-        solapa();
+    // Borde superior - izquierda
+    translate([margen + 30 + solapa_largo, base_ancho, base_grosor])
+        rotate([0, 0, -90])
+            solapa();
     
-    // Esquina superior derecha
-    translate([base_largo - offset_esquina - solapa_grosor - solapa_pestana, base_ancho - offset_esquina - solapa_largo, base_grosor])
-        solapa();
+    // Borde superior - derecha
+    translate([base_largo - margen - 40 + solapa_largo, base_ancho, base_grosor])
+        rotate([0, 0, -90])
+            solapa();
 }
 
 // ============================================
