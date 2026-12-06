@@ -1,6 +1,7 @@
 /*
  * BASE - Soporte para componentes Kinkmatic
  * Optimizado para mínimo uso de filamento
+ * Con solapas mecánicas para anclar la tapa
  */
 
 // ============================================
@@ -14,11 +15,11 @@ rele_offset_x = (rele_largo - rele_agujeros_x) / 2;
 rele_offset_y = (rele_ancho - rele_agujeros_y) / 2;
 
 // ============================================
-// PARÁMETROS - ELECTROVÁLVULA (AJUSTADOS)
+// PARÁMETROS - ELECTROVÁLVULA
 // ============================================
 ev_pata_diametro = 5.2 + 2;   // +2mm de hueco extra
 ev_pata_tolerancia = 0.3;
-ev_hembra_altura = 25;         // 1cm más baja (era 35)
+ev_hembra_altura = 25;
 ev_hembra_diametro_ext = ev_pata_diametro + 5;
 ev_patas_distancia = 25;
 ev_cruz_grosor = 1.5;
@@ -45,48 +46,53 @@ fuente_marco_grosor = 3;
 // PARÁMETROS - BASE
 // ============================================
 base_grosor = 4;
-margen = 6;              // margen reducido
-separacion = 8;          // separación reducida
+margen = 8;
+separacion = 10;
 radio_esquinas = 3;
 
 diametro_tornillo = 3;
 diametro_separador = 6;
 altura_separador = 8;
 
-// Anclajes para la tapa
-anclaje_diametro = 8;
-anclaje_altura = 12;
-anclaje_agujero = 3;     // para tornillo M3
+// Solapas mecánicas para la tapa
+solapa_largo = 15;
+solapa_alto = 8;
+solapa_grosor = 3;
+solapa_pestana = 2;  // pestaña que engancha la tapa
+
+// Grosor de pared de la tapa (para posicionar solapas correctamente)
+pared_grosor_tapa = 2.5;
 
 // ============================================
-// LAYOUT OPTIMIZADO (mínimo filamento)
-// Dos filas: Fuente+RPi arriba, Relés+E.V. abajo
+// LAYOUT OPTIMIZADO
 // ============================================
+
+// Zona E.V.
+ev_zona_lado = ev_patas_distancia + ev_hembra_diametro_ext + 4;
 
 // Fila superior: Fuente y RPi lado a lado
-fila1_alto = max(fuente_ancho + fuente_marco_grosor*2, rpi_carcasa_ancho + rpi_marco_grosor*2);
-
-// Fila inferior: Relés y E.V.
-ev_zona_lado = ev_patas_distancia + ev_hembra_diametro_ext + 4;
-fila2_alto = max(rele_ancho, ev_zona_lado);
+fuente_zona_largo = fuente_largo + fuente_marco_grosor * 2;
+fuente_zona_ancho = fuente_ancho + fuente_marco_grosor * 2;
+rpi_zona_largo = rpi_carcasa_largo + rpi_marco_grosor * 2;
+rpi_zona_ancho = rpi_carcasa_ancho + rpi_marco_grosor * 2;
 
 // Dimensiones base
-base_largo = fuente_largo + fuente_marco_grosor*2 + separacion + rpi_carcasa_largo + rpi_marco_grosor*2 + margen*2;
-base_ancho = fila1_alto + separacion + fila2_alto + margen*2;
+base_largo = fuente_zona_largo + separacion + rpi_zona_largo + margen * 2;
+base_ancho = fuente_zona_ancho + separacion + max(rele_ancho, ev_zona_lado) + margen * 2;
 
-// Posiciones Fila 1 (arriba)
+// Posiciones - Fila superior
 fuente_pos_x = margen;
-fuente_pos_y = base_ancho - margen - fuente_ancho - fuente_marco_grosor*2;
+fuente_pos_y = base_ancho - margen - fuente_zona_ancho;
 
-rpi_pos_x = margen + fuente_largo + fuente_marco_grosor*2 + separacion;
-rpi_pos_y = base_ancho - margen - rpi_carcasa_ancho - rpi_marco_grosor*2;
+rpi_pos_x = margen + fuente_zona_largo + separacion;
+rpi_pos_y = base_ancho - margen - rpi_zona_ancho;
 
-// Posiciones Fila 2 (abajo) - Relés centrados, E.V. en esquina
+// Posiciones - Fila inferior
 rele_pos_x = margen;
 rele_pos_y = margen;
 
-// E.V. lo más cerca posible del borde (esquina inferior derecha)
-ev_pos_x = base_largo - margen - ev_zona_lado/2;
+// E.V. en esquina inferior derecha, lo más cerca del borde
+ev_pos_x = base_largo - margen - ev_zona_lado/2 - 2;
 ev_pos_y = margen + ev_zona_lado/2;
 
 // ============================================
@@ -100,7 +106,6 @@ module base_redondeada(largo, ancho, alto, radio) {
     }
 }
 
-// Marco para delimitar espacio (sin fondo para ahorrar filamento)
 module marco(largo, ancho, altura, grosor) {
     difference() {
         cube([largo + grosor*2, ancho + grosor*2, altura]);
@@ -109,7 +114,6 @@ module marco(largo, ancho, altura, grosor) {
     }
 }
 
-// Separador roscable para tornillos
 module separador_roscable(d_ext, altura, d_piloto, profundidad_piloto) {
     difference() {
         cylinder(h=altura, d=d_ext, $fn=24);
@@ -118,7 +122,6 @@ module separador_roscable(d_ext, altura, d_piloto, profundidad_piloto) {
     }
 }
 
-// Hembra para pata de electroválvula
 module hembra_pata() {
     d_int = ev_pata_diametro + ev_pata_tolerancia;
     d_ext = ev_hembra_diametro_ext;
@@ -131,7 +134,6 @@ module hembra_pata() {
         translate([0, 0, 2]) 
             cylinder(h=ev_hembra_altura, d=d_int, $fn=48);
         
-        // 4 ranuras en diagonal
         for (ang = [45, 135, 225, 315]) {
             rotate([0, 0, ang])
                 translate([d_int/2 - 0.2, -ranura_ancho/2, ranura_inicio])
@@ -140,12 +142,22 @@ module hembra_pata() {
     }
 }
 
-// Anclaje para fijar la tapa
-module anclaje_tapa() {
+// Solapa mecánica para enganchar la tapa (vertical, hacia arriba)
+module solapa() {
+    // Poste vertical con pestaña
     difference() {
-        cylinder(h=anclaje_altura, d=anclaje_diametro, $fn=24);
-        translate([0, 0, 4])
-            cylinder(h=anclaje_altura, d=anclaje_agujero, $fn=16);
+        union() {
+            // Poste
+            cube([solapa_grosor, solapa_largo, solapa_alto]);
+            // Pestaña hacia afuera (hacia el centro de la base)
+            translate([solapa_grosor, 0, solapa_alto - solapa_pestana])
+                cube([solapa_pestana, solapa_largo, solapa_pestana]);
+        }
+        // Bisel para facilitar inserción
+        translate([solapa_grosor + solapa_pestana, -1, solapa_alto])
+            rotate([-90, 0, 0])
+                linear_extrude(solapa_largo + 2)
+                    polygon([[0,0], [-solapa_pestana*1.5, 0], [0, solapa_pestana*1.5]]);
     }
 }
 
@@ -192,19 +204,25 @@ module soporte_electrovalvula() {
     }
 }
 
-module anclajes_tapa() {
-    // 4 anclajes en las esquinas
-    offset = 10;
-    posiciones = [
-        [offset, offset],
-        [base_largo - offset, offset],
-        [offset, base_ancho - offset],
-        [base_largo - offset, base_ancho - offset]
-    ];
-    for (pos = posiciones) {
-        translate([pos[0], pos[1], base_grosor])
-            anclaje_tapa();
-    }
+module solapas_tapa() {
+    // 4 solapas en las esquinas interiores
+    offset_esquina = 15;
+    
+    // Esquina inferior izquierda
+    translate([offset_esquina, offset_esquina, base_grosor])
+        solapa();
+    
+    // Esquina inferior derecha (evitando E.V.)
+    translate([rele_pos_x + rele_largo + 10, offset_esquina, base_grosor])
+        solapa();
+    
+    // Esquina superior izquierda
+    translate([offset_esquina, base_ancho - offset_esquina - solapa_largo, base_grosor])
+        solapa();
+    
+    // Esquina superior derecha
+    translate([base_largo - offset_esquina - solapa_grosor - solapa_pestana, base_ancho - offset_esquina - solapa_largo, base_grosor])
+        solapa();
 }
 
 // ============================================
@@ -212,21 +230,17 @@ module anclajes_tapa() {
 // ============================================
 
 module base_completa() {
-    // Base con agujeros de ventilación para ahorrar filamento
-    difference() {
-        base_redondeada(base_largo, base_ancho, base_grosor, radio_esquinas);
-        
-        // Agujeros de ventilación/ahorro en zonas vacías
-        translate([rele_pos_x + rele_largo + 20, margen + 10, -1])
-            cylinder(h=base_grosor+2, d=25, $fn=6);  // hexagonal
-    }
+    // Base
+    base_redondeada(base_largo, base_ancho, base_grosor, radio_esquinas);
     
     // Componentes
     marco_fuente();
     marco_rpi();
     separadores_rele();
     soporte_electrovalvula();
-    anclajes_tapa();
+    
+    // Solapas para la tapa
+    solapas_tapa();
 }
 
 base_completa();
@@ -238,11 +252,12 @@ echo("╔═══════════════════════�
 echo("║   BASE - SOPORTE KINKMATIC                     ║");
 echo("╠════════════════════════════════════════════════╣");
 echo(str("║ Dimensiones: ", base_largo, " x ", base_ancho, " x ", base_grosor, " mm"));
-echo(str("║ Alto total: ", base_grosor + max(ev_hembra_altura, anclaje_altura, fuente_marco_altura), " mm"));
+echo(str("║ Alto total: ", base_grosor + max(ev_hembra_altura, fuente_marco_altura, solapa_alto), " mm"));
 echo("╠════════════════════════════════════════════════╣");
 echo("║ Componentes:                                   ║");
-echo(str("║  • Fuente: ", fuente_largo, " x ", fuente_ancho, " mm"));
-echo(str("║  • RPi carcasa: ", rpi_carcasa_largo, " x ", rpi_carcasa_ancho, " mm"));
+echo(str("║  • Fuente: marco ", fuente_largo, " x ", fuente_ancho, " mm"));
+echo(str("║  • RPi carcasa: marco ", rpi_carcasa_largo, " x ", rpi_carcasa_ancho, " mm"));
 echo(str("║  • Relés: ", rele_largo, " x ", rele_ancho, " mm"));
 echo(str("║  • E.V.: hembras ", ev_hembra_altura, "mm, Ø", ev_pata_diametro, "mm"));
+echo("║  • 6 solapas mecánicas para tapa               ║");
 echo("╚════════════════════════════════════════════════╝");

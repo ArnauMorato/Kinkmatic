@@ -1,17 +1,11 @@
 /*
  * TAPA - Carcasa superior para Kinkmatic
- * Se ancla a la base con tornillos M3
+ * Se engancha a la base con solapas mecánicas
  */
 
 // ============================================
-// IMPORTAR DIMENSIONES DE LA BASE
+// PARÁMETROS (deben coincidir con la base)
 // ============================================
-
-// Dimensiones de la base (deben coincidir con soporte_base.scad)
-base_largo = 254;    // Se calculará automáticamente
-base_ancho = 189;    // Se calculará automáticamente
-
-// Recalcular desde parámetros base
 fuente_largo = 130;
 fuente_ancho = 99;
 fuente_marco_grosor = 3;
@@ -19,8 +13,8 @@ rpi_carcasa_largo = 95;
 rpi_carcasa_ancho = 64;
 rpi_marco_grosor = 2;
 rele_ancho = 50;
-separacion = 8;
-margen = 6;
+separacion = 10;
+margen = 8;
 
 ev_pata_diametro = 7.2;
 ev_hembra_diametro_ext = ev_pata_diametro + 5;
@@ -28,11 +22,17 @@ ev_patas_distancia = 25;
 ev_zona_lado = ev_patas_distancia + ev_hembra_diametro_ext + 4;
 ev_hembra_altura = 25;
 
-fila1_alto = max(fuente_ancho + fuente_marco_grosor*2, rpi_carcasa_ancho + rpi_marco_grosor*2);
-fila2_alto = max(rele_ancho, ev_zona_lado);
+fuente_zona_largo = fuente_largo + fuente_marco_grosor * 2;
+fuente_zona_ancho = fuente_ancho + fuente_marco_grosor * 2;
+rpi_zona_largo = rpi_carcasa_largo + rpi_marco_grosor * 2;
+rpi_zona_ancho = rpi_carcasa_ancho + rpi_marco_grosor * 2;
 
-tapa_largo = fuente_largo + fuente_marco_grosor*2 + separacion + rpi_carcasa_largo + rpi_marco_grosor*2 + margen*2;
-tapa_ancho = fila1_alto + separacion + fila2_alto + margen*2;
+tapa_largo = fuente_zona_largo + separacion + rpi_zona_largo + margen * 2;
+tapa_ancho = fuente_zona_ancho + separacion + max(rele_ancho, ev_zona_lado) + margen * 2;
+
+// E.V. posición (debe coincidir con base)
+ev_pos_x = tapa_largo - margen - ev_zona_lado/2 - 2;
+ev_pos_y = margen + ev_zona_lado/2;
 
 // ============================================
 // PARÁMETROS - TAPA
@@ -42,6 +42,20 @@ pared_grosor = 2.5;
 tapa_grosor = 3;
 radio_esquinas = 3;
 
+// Tolerancia para encaje
+tolerancia = 0.4;
+
+// Solapas (dimensiones de la base + tolerancia)
+solapa_largo = 15;
+solapa_alto = 8;
+solapa_grosor = 3;
+solapa_pestana = 2;
+
+// Ranuras para las solapas
+ranura_largo = solapa_largo + tolerancia * 2;
+ranura_alto = solapa_alto + solapa_pestana + tolerancia;
+ranura_profundidad = solapa_grosor + solapa_pestana + tolerancia;
+
 // Botón de power
 boton_diametro = 16;
 boton_tolerancia = 0.3;
@@ -49,22 +63,14 @@ boton_tolerancia = 0.3;
 // Agujero lateral (manguera/cable)
 agujero_lateral_diametro = 27;
 
-// Agujeros para válvula (a la altura de los soportes)
-agujero_valvula_diametro = 12;  // Ajustar según tu válvula
-
-// Anclajes (deben coincidir con la base)
-anclaje_offset = 10;
-anclaje_agujero = 3.5;    // Para tornillo M3 con holgura
-
-// Posición E.V. (esquina inferior derecha de la base)
-ev_pos_x = tapa_largo - margen - ev_zona_lado/2;
-ev_pos_y = margen + ev_zona_lado/2;
+// Agujeros para válvula
+agujero_valvula_diametro = 12;
 
 // ============================================
 // MÓDULOS
 // ============================================
 
-module tapa_superior_redondeada(largo, ancho, alto, radio) {
+module tapa_redondeada(largo, ancho, alto, radio) {
     hull() {
         for (x = [radio, largo-radio], y = [radio, ancho-radio])
             translate([x, y, 0]) cylinder(h=alto, r=radio, $fn=24);
@@ -73,25 +79,22 @@ module tapa_superior_redondeada(largo, ancho, alto, radio) {
 
 module paredes() {
     difference() {
-        // Paredes exteriores
-        tapa_superior_redondeada(tapa_largo, tapa_ancho, pared_altura, radio_esquinas);
-        
-        // Hueco interior
+        tapa_redondeada(tapa_largo, tapa_ancho, pared_altura, radio_esquinas);
         translate([pared_grosor, pared_grosor, -1])
-            tapa_superior_redondeada(tapa_largo - pared_grosor*2, 
-                                      tapa_ancho - pared_grosor*2, 
-                                      pared_altura + 2, 
-                                      radio_esquinas - pared_grosor/2);
+            tapa_redondeada(tapa_largo - pared_grosor*2, 
+                            tapa_ancho - pared_grosor*2, 
+                            pared_altura + 2, 
+                            max(0.5, radio_esquinas - pared_grosor/2));
     }
 }
 
 module tapa_superior() {
     translate([0, 0, pared_altura])
-        tapa_superior_redondeada(tapa_largo, tapa_ancho, tapa_grosor, radio_esquinas);
+        tapa_redondeada(tapa_largo, tapa_ancho, tapa_grosor, radio_esquinas);
 }
 
 module agujero_boton() {
-    // En una esquina de la tapa superior (esquina superior derecha)
+    // Esquina superior derecha de la tapa
     pos_x = tapa_largo - 25;
     pos_y = tapa_ancho - 25;
     
@@ -100,57 +103,56 @@ module agujero_boton() {
 }
 
 module agujero_lateral() {
-    // En un costado (lado derecho, centrado en altura)
-    pos_x = tapa_largo - pared_grosor/2;
-    pos_y = tapa_ancho / 2;
-    pos_z = pared_altura / 2;
-    
-    translate([pos_x, pos_y, pos_z])
+    // Lado derecho, centrado en altura
+    translate([tapa_largo, tapa_ancho / 2, pared_altura / 2])
         rotate([0, 90, 0])
-            cylinder(h=pared_grosor + 2, d=agujero_lateral_diametro, center=true, $fn=48);
+            cylinder(h=pared_grosor * 2, d=agujero_lateral_diametro, center=true, $fn=48);
 }
 
 module agujeros_valvula() {
-    // A la altura de los soportes de la válvula (en el costado derecho)
-    altura_agujero = ev_hembra_altura / 2 + 4;  // +4 por el grosor de la base
+    // A la altura de los soportes de la válvula
+    altura_agujero = ev_hembra_altura / 2 + 4;
     
-    // Agujero 1 - cerca de la E.V.
-    translate([tapa_largo - pared_grosor/2, ev_pos_y - 15, altura_agujero])
+    // Dos agujeros para las salidas de la válvula
+    translate([tapa_largo, ev_pos_y - 15, altura_agujero])
         rotate([0, 90, 0])
-            cylinder(h=pared_grosor + 2, d=agujero_valvula_diametro, center=true, $fn=32);
+            cylinder(h=pared_grosor * 2, d=agujero_valvula_diametro, center=true, $fn=32);
     
-    // Agujero 2 - para la otra salida
-    translate([tapa_largo - pared_grosor/2, ev_pos_y + 15, altura_agujero])
+    translate([tapa_largo, ev_pos_y + 15, altura_agujero])
         rotate([0, 90, 0])
-            cylinder(h=pared_grosor + 2, d=agujero_valvula_diametro, center=true, $fn=32);
+            cylinder(h=pared_grosor * 2, d=agujero_valvula_diametro, center=true, $fn=32);
 }
 
-module agujeros_anclaje() {
-    // 4 agujeros que coinciden con los anclajes de la base
-    posiciones = [
-        [anclaje_offset, anclaje_offset],
-        [tapa_largo - anclaje_offset, anclaje_offset],
-        [anclaje_offset, tapa_ancho - anclaje_offset],
-        [tapa_largo - anclaje_offset, tapa_ancho - anclaje_offset]
-    ];
+module ranuras_solapas() {
+    // Ranuras que coinciden con las solapas de la base (4 en esquinas)
+    offset_esquina = 15;
+    rele_largo = 137;
     
-    for (pos = posiciones) {
-        translate([pos[0], pos[1], -1])
-            cylinder(h=10, d=anclaje_agujero, $fn=24);
-    }
+    // Esquina inferior izquierda
+    translate([offset_esquina - tolerancia, offset_esquina - tolerancia, 0])
+        cube([ranura_profundidad, ranura_largo, ranura_alto]);
+    
+    // Esquina inferior derecha
+    translate([margen + rele_largo + 10 - tolerancia, offset_esquina - tolerancia, 0])
+        cube([ranura_profundidad, ranura_largo, ranura_alto]);
+    
+    // Esquina superior izquierda
+    translate([offset_esquina - tolerancia, tapa_ancho - offset_esquina - ranura_largo + tolerancia, 0])
+        cube([ranura_profundidad, ranura_largo, ranura_alto]);
+    
+    // Esquina superior derecha
+    translate([tapa_largo - offset_esquina - ranura_profundidad + tolerancia, tapa_ancho - offset_esquina - ranura_largo + tolerancia, 0])
+        cube([ranura_profundidad, ranura_largo, ranura_alto]);
 }
 
 module ventilacion() {
-    // Rejilla de ventilación en la tapa superior
-    vent_inicio_x = 30;
-    vent_inicio_y = 30;
-    vent_largo = 60;
-    vent_ancho = 3;
-    vent_separacion = 8;
+    // Rejilla de ventilación centrada
+    vent_inicio_x = tapa_largo/2 - 40;
+    vent_inicio_y = tapa_ancho/2 - 25;
     
-    for (i = [0:5]) {
-        translate([vent_inicio_x, vent_inicio_y + i * vent_separacion, pared_altura - 1])
-            cube([vent_largo, vent_ancho, tapa_grosor + 2]);
+    for (i = [0:6]) {
+        translate([vent_inicio_x, vent_inicio_y + i * 8, pared_altura - 1])
+            cube([80, 3, tapa_grosor + 2]);
     }
 }
 
@@ -165,11 +167,10 @@ module tapa_completa() {
             tapa_superior();
         }
         
-        // Agujeros
         agujero_boton();
         agujero_lateral();
         agujeros_valvula();
-        agujeros_anclaje();
+        ranuras_solapas();
         ventilacion();
     }
 }
@@ -185,8 +186,9 @@ echo("╠═══════════════════════�
 echo(str("║ Dimensiones: ", tapa_largo, " x ", tapa_ancho, " x ", pared_altura + tapa_grosor, " mm"));
 echo("╠════════════════════════════════════════════════╣");
 echo("║ Agujeros:                                      ║");
-echo(str("║  • Botón power: Ø", boton_diametro, "mm (esquina sup.)"));
+echo(str("║  • Botón power: Ø", boton_diametro, "mm (esquina)"));
 echo(str("║  • Lateral: Ø", agujero_lateral_diametro, "mm"));
 echo(str("║  • Válvula: 2x Ø", agujero_valvula_diametro, "mm"));
-echo("║  • 4x anclajes M3                              ║");
+echo("║  • 6 ranuras para solapas mecánicas            ║");
+echo("║  • Rejilla ventilación                         ║");
 echo("╚════════════════════════════════════════════════╝");
