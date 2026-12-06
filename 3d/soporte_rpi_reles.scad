@@ -1,6 +1,6 @@
 /*
  * Soporte completo: RPi + Relés + Electroválvula + Fuente + Botón
- * LAYOUT COMPACTO - Optimizado para Ender 3 (220x220mm)
+ * Para Creality K2 Combo (350x350mm)
  * Con guías para cables
  */
 
@@ -30,7 +30,7 @@ rele_offset_y = (rele_ancho - rele_agujeros_y) / 2;
 ev_pata_diametro = 5.2;
 ev_pata_tolerancia = 0.3;
 ev_hembra_altura = 25;
-ev_hembra_diametro_ext = ev_pata_diametro + 4;
+ev_hembra_diametro_ext = ev_pata_diametro + 5;  // pared más gruesa
 ev_patas_distancia = 25;
 ev_cruz_grosor = 1.5;
 ev_cruz_altura = 6;
@@ -43,7 +43,7 @@ ev_zona_lado = ev_patas_distancia + ev_hembra_diametro_ext + 4;
 fuente_largo = 130;
 fuente_ancho = 99;
 fuente_marco_altura = 9;
-fuente_marco_grosor = 2.5;
+fuente_marco_grosor = 3;  // pared más visible
 fuente_zona_largo = fuente_largo + fuente_marco_grosor * 2;
 fuente_zona_ancho = fuente_ancho + fuente_marco_grosor * 2;
 
@@ -60,15 +60,15 @@ boton_tolerancia = 0.3;
 // ============================================
 guia_ancho = 8;
 guia_alto = 10;
-guia_hueco = 5;  // espacio para los cables
+guia_hueco = 5;
 guia_grosor = 2;
 
 // ============================================
 // PARÁMETROS - BASE
 // ============================================
 base_grosor = 3;
-margen = 8;
-separacion = 10;
+margen = 10;
+separacion = 12;
 radio_esquinas = 5;
 
 diametro_tornillo = 3;
@@ -79,31 +79,21 @@ diametro_montaje = 4;
 
 // ============================================
 // LAYOUT COMPACTO (3 filas)
-// Fila 1 (arriba): Fuente
-// Fila 2 (medio): Relés
-// Fila 3 (abajo): RPi | E.V. | Botón
 // ============================================
 
-// Ancho de la fila inferior
 fila3_largo = rpi_largo + separacion + ev_zona_lado + separacion + boton_torre_diametro;
-
-// Largo total = el máximo de todas las filas
 base_largo = max(fuente_zona_largo, rele_largo, fila3_largo) + margen * 2;
-
-// Ancho total = suma de las 3 filas + separaciones
 base_ancho = fuente_zona_ancho + separacion + rele_ancho + separacion + max(rpi_ancho, ev_zona_lado, boton_torre_diametro) + margen * 2;
 
-// --- POSICIONES ---
-
-// Fila 1: Fuente (centrada)
+// Fila 1: Fuente (arriba)
 fuente_pos_x = (base_largo - fuente_zona_largo) / 2;
 fuente_pos_y = base_ancho - margen - fuente_zona_ancho;
 
-// Fila 2: Relés (centrados)
+// Fila 2: Relés (medio)
 rele_pos_x = (base_largo - rele_largo) / 2;
 rele_pos_y = fuente_pos_y - separacion - rele_ancho;
 
-// Fila 3: RPi, E.V., Botón (distribuidos)
+// Fila 3: RPi, E.V., Botón (abajo)
 fila3_inicio_x = (base_largo - fila3_largo) / 2;
 fila3_y = margen;
 
@@ -134,18 +124,12 @@ module separador(d_ext, d_int, altura) {
     }
 }
 
-// Guía de cables (clip abierto)
 module guia_cable() {
     difference() {
-        // Bloque exterior
         translate([-guia_ancho/2, -guia_grosor, 0])
             cube([guia_ancho, guia_grosor*2 + guia_hueco, guia_alto]);
-        
-        // Hueco para cable
         translate([-guia_ancho/2 - 1, 0, guia_grosor])
             cube([guia_ancho + 2, guia_hueco, guia_alto]);
-        
-        // Apertura lateral para insertar cable
         translate([-guia_ancho/2 - 1, guia_hueco/4, guia_alto * 0.4])
             cube([guia_ancho + 2, guia_hueco/2, guia_alto]);
     }
@@ -185,22 +169,30 @@ module agujeros_rele() {
     }
 }
 
+// Hembra para pata de electroválvula
+// Ranuras en cruz DIAGONAL (45°) y solo hacia el interior
 module hembra_pata() {
     d_int = ev_pata_diametro + ev_pata_tolerancia;
     d_ext = ev_hembra_diametro_ext;
+    ranura_inicio = ev_hembra_altura - ev_cruz_altura;
+    ranura_ancho = ev_cruz_grosor + ev_cruz_tolerancia * 2;
+    // Profundidad de ranura: desde el exterior hasta el agujero interior
+    ranura_profundidad = (d_ext - d_int) / 2 + 0.5;
+    
     difference() {
+        // Cilindro exterior
         cylinder(h=ev_hembra_altura, d=d_ext, $fn=48);
-        translate([0, 0, -1]) cylinder(h=ev_hembra_altura+2, d=d_int, $fn=48);
         
-        // Ranuras en cruz
-        ranura_ancho = ev_cruz_grosor + ev_cruz_tolerancia * 2;
-        ranura_largo = d_ext + 2;
-        ranura_inicio = ev_hembra_altura - ev_cruz_altura;
+        // Agujero interior para la pata
+        translate([0, 0, -1]) 
+            cylinder(h=ev_hembra_altura+2, d=d_int, $fn=48);
         
-        translate([-ranura_largo/2, -ranura_ancho/2, ranura_inicio])
-            cube([ranura_largo, ranura_ancho, ev_cruz_altura + 1]);
-        translate([-ranura_ancho/2, -ranura_largo/2, ranura_inicio])
-            cube([ranura_ancho, ranura_largo, ev_cruz_altura + 1]);
+        // 4 ranuras en diagonal (45°), solo hacia dentro desde el exterior
+        for (ang = [45, 135, 225, 315]) {
+            rotate([0, 0, ang])
+                translate([d_int/2 - 0.2, -ranura_ancho/2, ranura_inicio])
+                    cube([ranura_profundidad + 0.5, ranura_ancho, ev_cruz_altura + 1]);
+        }
     }
 }
 
@@ -217,10 +209,14 @@ module soporte_electrovalvula() {
     }
 }
 
+// Marco de contorno para la fuente de alimentación
 module marco_fuente() {
     translate([fuente_pos_x, fuente_pos_y, base_grosor]) {
         difference() {
+            // Marco exterior
             cube([fuente_zona_largo, fuente_zona_ancho, fuente_marco_altura]);
+            
+            // Hueco interior para la fuente
             translate([fuente_marco_grosor, fuente_marco_grosor, -1])
                 cube([fuente_largo, fuente_ancho, fuente_marco_altura + 2]);
         }
@@ -246,7 +242,7 @@ module torre_boton() {
 
 module agujeros_montaje_pared() {
     if (agujeros_montaje) {
-        offset_m = 6;
+        offset_m = 7;
         posiciones = [
             [offset_m, offset_m],
             [base_largo - offset_m, offset_m],
@@ -267,30 +263,26 @@ module agujero_boton_base() {
 
 // Guías de cables estratégicas
 module guias_cables() {
-    // Entre Fuente y Relés (alimentación a relés)
-    translate([margen + 15, fuente_pos_y - separacion/2, base_grosor])
-        rotate([0, 0, 0]) guia_cable();
-    translate([base_largo - margen - 15, fuente_pos_y - separacion/2, base_grosor])
-        rotate([0, 0, 0]) guia_cable();
+    // Entre Fuente y Relés
+    translate([margen + 20, fuente_pos_y - separacion/2, base_grosor])
+        guia_cable();
+    translate([base_largo - margen - 20, fuente_pos_y - separacion/2, base_grosor])
+        guia_cable();
     
-    // Entre Relés y RPi (GPIO)
+    // Entre Relés y fila inferior
     translate([rpi_pos_x + rpi_largo + 5, rele_pos_y - separacion/2, base_grosor])
-        rotate([0, 0, 0]) guia_cable();
-    
-    // Entre Relés y E.V. (control electroválvula)  
+        guia_cable();
     translate([ev_pos_x, rele_pos_y - separacion/2, base_grosor])
-        rotate([0, 0, 0]) guia_cable();
+        guia_cable();
     
-    // Lateral izquierdo (cables de entrada)
-    translate([margen/2 + 2, rele_pos_y + rele_ancho/2, base_grosor])
+    // Laterales
+    translate([margen/2 + 3, rele_pos_y + rele_ancho/2, base_grosor])
+        rotate([0, 0, 90]) guia_cable();
+    translate([base_largo - margen/2 - 3, rele_pos_y + rele_ancho/2, base_grosor])
         rotate([0, 0, 90]) guia_cable();
     
-    // Lateral derecho (cables de salida)
-    translate([base_largo - margen/2 - 2, rele_pos_y + rele_ancho/2, base_grosor])
-        rotate([0, 0, 90]) guia_cable();
-    
-    // Cerca del botón (cables del botón)
-    translate([boton_pos_x - boton_torre_diametro/2 - 8, boton_pos_y, base_grosor])
+    // Junto al botón
+    translate([boton_pos_x - boton_torre_diametro/2 - 10, boton_pos_y, base_grosor])
         rotate([0, 0, 90]) guia_cable();
 }
 
@@ -317,7 +309,10 @@ module etiqueta(texto, x, y, tam=4) {
 module soporte_completo() {
     difference() {
         union() {
+            // Base
             base_redondeada(base_largo, base_ancho, base_grosor, radio_esquinas);
+            
+            // Componentes
             agujeros_rpi();
             agujeros_rele();
             soporte_electrovalvula();
@@ -335,11 +330,11 @@ module soporte_completo() {
     
     // Etiquetas
     color("gray") {
-        etiqueta("RPi", rpi_pos_x + rpi_largo/2, rpi_pos_y - 5, 3);
-        etiqueta("RELES", rele_pos_x + rele_largo/2, rele_pos_y - 5, 3);
-        etiqueta("PSU", fuente_pos_x + fuente_zona_largo/2, fuente_pos_y - 5, 3);
-        etiqueta("E.V.", ev_pos_x, ev_pos_y - ev_zona_lado/2 - 5, 3);
-        etiqueta("ON", boton_pos_x, boton_pos_y - boton_torre_diametro/2 - 5, 3);
+        etiqueta("RPi", rpi_pos_x + rpi_largo/2, rpi_pos_y - 6, 4);
+        etiqueta("RELES", rele_pos_x + rele_largo/2, rele_pos_y - 6, 4);
+        etiqueta("PSU", fuente_pos_x + fuente_zona_largo/2, fuente_pos_y - 6, 4);
+        etiqueta("E.V.", ev_pos_x, ev_pos_y - ev_zona_lado/2 - 6, 4);
+        etiqueta("ON", boton_pos_x, boton_pos_y - boton_torre_diametro/2 - 6, 4);
     }
 }
 
@@ -349,25 +344,22 @@ soporte_completo();
 // INFORMACIÓN
 // ============================================
 echo("╔════════════════════════════════════════════════╗");
-echo("║   SOPORTE COMPACTO - LAYOUT OPTIMIZADO         ║");
+echo("║   SOPORTE COMPLETO - CREALITY K2 COMBO         ║");
 echo("╠════════════════════════════════════════════════╣");
 echo(str("║ Base: ", base_largo, " x ", base_ancho, " mm"));
-echo(str("║ Diagonal: ", sqrt(base_largo*base_largo + base_ancho*base_ancho), " mm"));
-echo(str("║ Alto máximo: ", base_grosor + max(ev_hembra_altura, boton_torre_altura), " mm"));
+echo(str("║ Alto máximo: ", base_grosor + max(ev_hembra_altura, boton_torre_altura, fuente_marco_altura), " mm"));
 echo("╠════════════════════════════════════════════════╣");
 echo("║ Layout:                                        ║");
-echo("║   [FUENTE DE ALIMENTACIÓN]                     ║");
-echo("║   [      RELÉS 8 CH       ]                    ║");
-echo("║   [RPi] [E.V.] [BOTÓN]                         ║");
+echo("║   [FUENTE DE ALIMENTACIÓN 130x99]              ║");
+echo("║   [      RELÉS 8 CH  137x50    ]               ║");
+echo("║   [RPi 85x56] [E.V.] [BOTÓN]                   ║");
 echo("╠════════════════════════════════════════════════╣");
-echo("║ + 7 guías para cables incluidas                ║");
+echo("║ Hembras E.V.: ranuras diagonales 45°           ║");
+echo("║ + 7 guías para cables                          ║");
 echo("╚════════════════════════════════════════════════╝");
 
-diagonal = sqrt(base_largo*base_largo + base_ancho*base_ancho);
-if (base_largo <= 220 && base_ancho <= 220) {
-    echo("✅ CABE en Ender 3 normal");
-} else if (diagonal <= 310) {
-    echo("✅ CABE en Ender 3 EN DIAGONAL (45°)");
+if (base_largo <= 350 && base_ancho <= 350) {
+    echo("✅ CABE en Creality K2 Combo (350x350mm)");
 } else {
-    echo("⚠️  Demasiado grande para Ender 3");
+    echo("⚠️  Demasiado grande");
 }
