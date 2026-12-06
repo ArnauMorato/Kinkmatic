@@ -66,6 +66,12 @@ agujero_lateral_diametro = 27;
 // Agujeros para válvula
 agujero_valvula_diametro = 12;
 
+// Ranuras adicionales (4 ranuras de 16x10mm en línea)
+ranura_ancho = 16;
+ranura_alto_vent = 10;
+ranura_cantidad = 4;
+ranura_separacion = 8;
+
 // ============================================
 // MÓDULOS
 // ============================================
@@ -134,6 +140,19 @@ module ventilacion() {
     }
 }
 
+module ranuras_laterales() {
+    // 4 ranuras de 16x10mm en línea, en el lado izquierdo (X=0)
+    total_ranuras = ranura_cantidad * ranura_ancho + (ranura_cantidad - 1) * ranura_separacion;
+    inicio_y = (tapa_ancho - total_ranuras) / 2;
+    altura_ranuras = pared_altura / 2;  // centradas en altura
+    
+    for (i = [0 : ranura_cantidad - 1]) {
+        pos_y = inicio_y + i * (ranura_ancho + ranura_separacion);
+        translate([-1, pos_y, altura_ranuras - ranura_alto_vent/2])
+            cube([pared_grosor + 2, ranura_ancho, ranura_alto_vent]);
+    }
+}
+
 // ============================================
 // MODELO PRINCIPAL
 // ============================================
@@ -149,6 +168,7 @@ module tapa_completa() {
         agujero_lateral();
         agujeros_valvula();
         ventilacion();
+        ranuras_laterales();
     }
 }
 
@@ -166,6 +186,6 @@ echo("║ Agujeros:                                      ║");
 echo(str("║  • Botón power: Ø", boton_diametro, "mm (esquina)"));
 echo(str("║  • Lateral: Ø", agujero_lateral_diametro, "mm"));
 echo(str("║  • Válvula: 2x Ø", agujero_valvula_diametro, "mm"));
-echo("║  • 6 ranuras para solapas mecánicas            ║");
+echo("║  • 4 ranuras laterales: 16x10mm                 ║");
 echo("║  • Rejilla ventilación                         ║");
 echo("╚════════════════════════════════════════════════╝");
