@@ -110,15 +110,14 @@ module agujero_lateral() {
 }
 
 module agujeros_valvula() {
-    // A la altura de los soportes de la válvula
-    altura_agujero = ev_hembra_altura / 2 + 4;
+    // Agujero centrado exactamente entre las patas de la E.V.
+    // Y = ev_pos_y (centro del cuadrado de patas)
+    // Z = altura de las patas del soporte (centro de las hembras)
     
-    // Dos agujeros para las salidas de la válvula
-    translate([tapa_largo, ev_pos_y - 15, altura_agujero])
-        rotate([0, 90, 0])
-            cylinder(h=pared_grosor * 2, d=agujero_valvula_diametro, center=true, $fn=32);
+    altura_agujero = ev_hembra_altura / 2;  // centro de las hembras
     
-    translate([tapa_largo, ev_pos_y + 15, altura_agujero])
+    // Un agujero centrado en el soporte de la E.V.
+    translate([tapa_largo, ev_pos_y, altura_agujero])
         rotate([0, 90, 0])
             cylinder(h=pared_grosor * 2, d=agujero_valvula_diametro, center=true, $fn=32);
 }
