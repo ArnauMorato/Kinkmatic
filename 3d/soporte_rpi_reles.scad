@@ -297,9 +297,7 @@ module guias_cables() {
     translate([ev_pos_x, rele_pos_y - separacion/2, base_grosor])
         guia_cable();
     
-    // Laterales (movidas para no colisionar con el texto)
-    translate([margen + 5, fila3_y + 30, base_grosor])
-        rotate([0, 0, 90]) guia_cable();
+    // Solo guía lateral derecha (la izquierda se omite para no colisionar con texto)
     translate([base_largo - margen - 5, rele_pos_y + rele_ancho/2, base_grosor])
         rotate([0, 0, 90]) guia_cable();
     
