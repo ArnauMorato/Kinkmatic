@@ -72,6 +72,18 @@ ranura_alto_vent = 10;
 ranura_cantidad = 4;
 ranura_separacion = 8;
 
+// Conector IEC-320 C14 (chasis, macho de panel)
+// Ranura estándar + agujeros M3 a 40mm de centro
+iec_ranura_ancho = 28;
+iec_ranura_alto = 21;
+iec_tornillo_dist = 40;
+iec_tornillo_diametro = 3.5;
+iec_altura_centro = 30;  // altura del centro de la ranura
+
+// Posición fuente (igual que en la base)
+fuente_pos_x = margen;
+fuente_pos_y = tapa_ancho - margen - fuente_zona_ancho;
+
 // ============================================
 // MÓDULOS
 // ============================================
@@ -155,6 +167,23 @@ module ranuras_laterales() {
     }
 }
 
+module ranura_iec() {
+    // Ranura para conector IEC-320 C14 en la pared trasera (Y=tapa_ancho),
+    // centrada en X sobre la zona de la fuente de alimentación
+    centro_x = fuente_pos_x + fuente_zona_largo / 2;
+    
+    // Ranura rectangular del conector
+    translate([centro_x - iec_ranura_ancho/2, tapa_ancho - pared_grosor - 1, iec_altura_centro - iec_ranura_alto/2])
+        cube([iec_ranura_ancho, pared_grosor + 2, iec_ranura_alto]);
+    
+    // Agujeros de fijación (centros a 40mm)
+    for (dx = [-iec_tornillo_dist/2, iec_tornillo_dist/2]) {
+        translate([centro_x + dx, tapa_ancho - pared_grosor - 1, iec_altura_centro])
+            rotate([-90, 0, 0])
+                cylinder(h=pared_grosor + 2, d=iec_tornillo_diametro, $fn=24);
+    }
+}
+
 // ============================================
 // MODELO PRINCIPAL
 // ============================================
@@ -171,6 +200,7 @@ module tapa_completa() {
         agujeros_valvula();
         ventilacion();
         ranuras_laterales();
+        ranura_iec();
     }
 }
 
@@ -189,5 +219,6 @@ echo(str("║  • Botón power: Ø", boton_diametro, "mm (esquina)"));
 echo(str("║  • Lateral: Ø", agujero_lateral_diametro, "mm"));
 echo(str("║  • Válvula: 2x Ø", agujero_valvula_diametro, "mm"));
 echo("║  • 4 ranuras laterales: 16x10mm                 ║");
+echo(str("║  • IEC-320 C14: ", iec_ranura_ancho, "x", iec_ranura_alto, "mm + tornillos"));
 echo("║  • Rejilla ventilación                         ║");
 echo("╚════════════════════════════════════════════════╝");
