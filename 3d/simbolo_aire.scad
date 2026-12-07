@@ -1,92 +1,79 @@
 /*
- * Símbolo AIRE - icono de soplido/viento
- * Tres rachas horizontales con remolino al final
+ * Símbolo AIRE — soplido / viento
+ * Réplica de la referencia del usuario:
+ *   3 rachas, izquierdas alineadas, remolinos a la derecha
+ *   superior↑  media↓(larga)  inferior↓
  */
 
-$fn = 48;
+$fn = 96;
 
 lado = 28;
-grosor_base = 2;
-grosor_relieve = 1.4;
-marco = 2.2;
+grosor_base = 2.0;
+grosor_relieve = 1.5;
+marco_w = 2.0;
 radio = 2.5;
-stroke = 2.0;  // grosor del trazo del icono
+sw = 2.05;
 
-module placa_redondeada(l, h, r) {
-    hull() {
-        for (x = [r, l - r], y = [r, l - r])
-            translate([x, y, 0])
-                cylinder(h=h, r=r);
-    }
+module placa(l, h, r) {
+    hull() for (x = [r, l-r], y = [r, l-r])
+        translate([x, y, 0]) cylinder(h=h, r=r);
 }
 
 module marco() {
     difference() {
-        placa_redondeada(lado, grosor_base + 0.8, radio);
-        translate([marco, marco, -0.1])
-            placa_redondeada(lado - 2*marco, grosor_base + 2, max(0.8, radio - 1));
+        placa(lado, grosor_base + 0.7, radio);
+        translate([marco_w, marco_w, -0.1])
+            placa(lado - 2*marco_w, grosor_base + 2, max(0.6, radio - 0.8));
     }
 }
 
-// Segmento redondeado (cápsula) entre dos puntos
-module segmento(p1, p2, d=stroke) {
+module cap(a, b, d=sw) {
     hull() {
-        translate(p1) circle(d=d);
-        translate(p2) circle(d=d);
+        translate(a) circle(d=d);
+        translate(b) circle(d=d);
     }
 }
 
-// Arco de círculo con trazo grueso (ángulos en grados)
-module arco(cx, cy, r, a0, a1, d=stroke, pasos=24) {
-    step = (a1 - a0) / pasos;
-    for (i = [0:pasos - 1]) {
-        ang1 = a0 + i * step;
-        ang2 = a0 + (i + 1) * step;
-        segmento(
-            [cx + r * cos(ang1), cy + r * sin(ang1)],
-            [cx + r * cos(ang2), cy + r * sin(ang2)],
-            d
-        );
+module arc_pts(c, r, a0, a1, d=sw, n=72) {
+    da = a1 - a0;
+    for (i = [0 : n - 1]) {
+        t0 = a0 + da * i / n;
+        t1 = a0 + da * (i + 1) / n;
+        cap([c[0] + r*cos(t0), c[1] + r*sin(t0)],
+            [c[0] + r*cos(t1), c[1] + r*sin(t1)], d);
     }
 }
 
-// Racha: línea horizontal + remolino
-// dir_curl > 0 = remolino hacia arriba; < 0 = hacia abajo
-module racha(largo_recto, r_curl, dir_curl=1, d=stroke) {
-    // Tramo recto
-    segmento([0, 0], [largo_recto, 0], d);
-
-    // Centro del remolino al final de la línea
-    cx = largo_recto;
-    cy = dir_curl * r_curl;
-
-    if (dir_curl > 0) {
-        // Remolino hacia arriba: de derecha (0°) subiendo a izquierda (180°) y un poco más
-        arco(cx, cy, r_curl, -90, 180, d, 28);
+module gust(x0, y, len, rr, sense="up", turn=220) {
+    cap([x0, y], [x0 + len, y]);
+    if (sense == "up") {
+        arc_pts([x0 + len, y + rr], rr, -90, -90 + turn);
     } else {
-        // Remolino hacia abajo: de derecha (0°) bajando a izquierda (-180°)
-        arco(cx, cy, r_curl, 90, -180, d, 28);
+        arc_pts([x0 + len, y - rr], rr,  90,  90 - turn);
     }
 }
 
-module simbolo_viento() {
-    // Centrado en la placa, dejando margen al marco
-    translate([6.2, lado/2, grosor_base])
+module icono() {
+    // Medidas pensadas para que los remolinos NO se crucen:
+    //   media mucho más larga → su remolino queda a la derecha del inferior
+    //   radios < separación vertical
+    x0 = 5.0;
+    cy = lado / 2;
+    dy = 5.8;     // separación entre líneas
+
+    translate([0, 0, grosor_base])
         linear_extrude(grosor_relieve) {
-            // Superior: remolino arriba
-            translate([0, 5.8])
-                racha(largo_recto=7.5, r_curl=3.2, dir_curl=1, d=stroke);
+            // Superior: recta media, remolino ARRIBA casi cerrado
+            gust(x0, cy + dy, 7.0, 2.85, "up",   265);
 
-            // Media: más larga, remolino abajo
-            translate([0, 0])
-                racha(largo_recto=11.5, r_curl=3.6, dir_curl=-1, d=stroke);
+            // Media: la más larga, remolino ABAJO semicírculo
+            gust(x0, cy,      12.2, 2.9, "down", 180);
 
-            // Inferior: más corta, remolino abajo
-            translate([0, -5.8])
-                racha(largo_recto=6.5, r_curl=2.8, dir_curl=-1, d=stroke);
+            // Inferior: recta corta, remolino ABAJO abierto
+            gust(x0, cy - dy, 6.2, 2.7, "down", 230);
         }
 }
 
-placa_redondeada(lado, grosor_base, radio);
+placa(lado, grosor_base, radio);
 marco();
-simbolo_viento();
+icono();
