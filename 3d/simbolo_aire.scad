@@ -1,5 +1,5 @@
 /*
- * Símbolo AIRE - placa cuadrada con marco
+ * Símbolo AIRE (soplido) - placa cuadrada con marco
  */
 
 $fn = 64;
@@ -26,33 +26,42 @@ module marco() {
     }
 }
 
-// Rachas de aire (tres arcos)
-module simbolo_aire() {
-    translate([lado/2, lado/2, grosor_base]) {
-        for (i = [0:2]) {
-            r = 5 + i * 3.2;
-            rotate([0, 0, -25])
-                translate([1, 0, 0])
-                    linear_extrude(grosor_relieve)
-                        difference() {
-                            intersection() {
-                                difference() {
-                                    circle(r=r + 1.15);
-                                    circle(r=r - 1.15);
-                                }
-                                translate([0, -r])
-                                    square([r * 2, r * 2], center=true);
-                            }
-                            // Abrir un lado para aspecto de racha
-                            translate([-r - 2, -2])
-                                square([r * 0.55, r * 2 + 4]);
-                        }
+// Una racha curva tipo soplido (de izquierda a derecha)
+module racha(largo=12, grosor=1.6, curvatura=4) {
+    // Cinta curva hecha con hull de círculos
+    for (i = [0:0.2:1]) {
+        hull() {
+            translate([i * largo, sin(i * 180) * curvatura, 0])
+                circle(d=grosor * (1.15 - i * 0.55));
+            translate([(i + 0.2) * largo, sin((i + 0.2) * 180) * curvatura, 0])
+                circle(d=grosor * (1.15 - (i + 0.2) * 0.55));
         }
-        // Núcleo
-        cylinder(h=grosor_relieve, d=3.5);
+    }
+}
+
+module simbolo_soplido() {
+    translate([lado/2 - 1, lado/2, grosor_base]) {
+        // Origen del soplo (boca / punto)
+        linear_extrude(grosor_relieve)
+            circle(d=4.2);
+
+        // Tres rachas que salen hacia la derecha, abriéndose
+        linear_extrude(grosor_relieve) {
+            translate([2.2, 4.2, 0])
+                rotate([0, 0, 18])
+                    racha(largo=11, grosor=1.7, curvatura=2.8);
+
+            translate([2.8, 0, 0])
+                rotate([0, 0, 0])
+                    racha(largo=12.5, grosor=1.9, curvatura=1.2);
+
+            translate([2.2, -4.2, 0])
+                rotate([0, 0, -18])
+                    racha(largo=11, grosor=1.7, curvatura=2.8);
+        }
     }
 }
 
 placa_redondeada(lado, grosor_base, radio);
 marco();
-simbolo_aire();
+simbolo_soplido();
