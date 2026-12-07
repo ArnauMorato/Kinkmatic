@@ -1,0 +1,17 @@
+[Unit]
+Description=Kinkmatic - control de relés
+After=network.target
+
+[Service]
+Type=simple
+# Ajusta User/WorkingDirectory si tu usuario o ruta son distintos
+User=pi
+WorkingDirectory=/home/pi/Kinkmatic
+ExecStart=/usr/bin/python3 app.py
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+SupplementaryGroups=gpio
+
+[Install]
+WantedBy=multi-user.target
