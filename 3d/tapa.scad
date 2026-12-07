@@ -78,7 +78,7 @@ iec_ranura_ancho = 28;
 iec_ranura_alto = 21;
 iec_tornillo_dist = 40;
 iec_tornillo_diametro = 3.5;
-iec_altura_centro = 30;  // altura del centro de la ranura
+iec_altura_centro = 50;  // altura del centro de la ranura (5cm)
 
 // Posición fuente (igual que en la base)
 fuente_pos_x = margen;
