@@ -61,7 +61,7 @@ boton_diametro = 16;
 boton_tolerancia = 0.3;
 
 // Agujero lateral (manguera/cable)
-agujero_lateral_diametro = 27;
+agujero_lateral_diametro = 35;
 
 // Agujeros para válvula
 agujero_valvula_diametro = 12;
