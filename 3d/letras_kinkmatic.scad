@@ -1,54 +1,63 @@
 /*
- * Letras "Kinkmatic" para pegar en la tapa
- * - Fuente gótica Zainer Gotico-Antiqua (misma que antes)
+ * Placa "Kinkmatic" para pegar en la tapa
+ * - Fuente gótica Zainer Gotico-Antiqua
  * - Tamaño 28pt (doble del original 14pt)
- * - Letras separadas para imprimir y pegar
+ * - Dentro de un rectángulo con bordes redondeados
  */
 
 $fn = 64;
 
 tamano = 28;           // doble de 14pt
-grosor = 2.5;          // espesor para pegar
-separacion_extra = 4;  // espacio extra entre letras
+grosor = 2.5;          // espesor de la placa
 texto = "Kinkmatic";
 fuente = "Zainer:style=Gotico-Antiqua 96G";
 
-// Ancho aproximado de cada letra para espaciarlas
-function ancho_letra(c) =
-    (c == "i" || c == "l" || c == "t" || c == "f" || c == "j") ? tamano * 0.35 :
-    (c == "m" || c == "w" || c == "M" || c == "W") ? tamano * 0.85 :
-    tamano * 0.55;
+// Márgenes internos alrededor del texto
+margen_x = 6;
+margen_y = 5;
+radio = 4;
 
-module letra(c) {
-    linear_extrude(grosor)
-        text(c, size=tamano, font=fuente, halign="left", valign="baseline");
+module texto_gotico() {
+    linear_extrude(grosor + 0.5)
+        text(texto, size=tamano, font=fuente, halign="center", valign="center");
 }
 
-module letras_separadas() {
-    n = len(texto);
-    x = 0;
-    for (i = [0 : n - 1]) {
-        c = texto[i];
-        // Acumular posiciones
-        offset_x = sum_anchos(i);
-        translate([offset_x, 0, 0])
-            letra(c);
+module placa_redondeada(largo, ancho, alto, r) {
+    hull() {
+        for (x = [r, largo - r], y = [r, ancho - r])
+            translate([x, y, 0])
+                cylinder(h=alto, r=r);
     }
 }
 
-function sum_anchos(hasta) =
-    hasta <= 0 ? 0 :
-    sum_anchos(hasta - 1) + ancho_letra(texto[hasta - 1]) + separacion_extra;
+module placa_kinkmatic() {
+    // Medir el texto aproximadamente
+    // Ancho aproximado del texto gótico a 28pt
+    texto_ancho = 145;
+    texto_alto = 28;
+    
+    placa_largo = texto_ancho + margen_x * 2;
+    placa_ancho = texto_alto + margen_y * 2;
+    
+    difference() {
+        // Placa base con bordes redondeados
+        placa_redondeada(placa_largo, placa_ancho, grosor, radio);
+        
+        // Bisel/borde decorativo sutil (opcional, deja relieve limpio)
+    }
+    
+    // Texto en relieve sobre la placa
+    translate([placa_largo / 2, placa_ancho / 2, 0])
+        texto_gotico();
+}
 
-// Desplazar a Z=0 y Y>=0 para impresión
-translate([0, 1, 0])
-    letras_separadas();
+placa_kinkmatic();
 
 echo("╔════════════════════════════════════════════════╗");
-echo("║   LETRAS KINKMATIC (para pegar en tapa)        ║");
+echo("║   PLACA KINKMATIC (para pegar en tapa)         ║");
 echo("╠════════════════════════════════════════════════╣");
 echo(str("║ Texto: ", texto));
 echo(str("║ Tamaño: ", tamano, "pt (doble del original)"));
 echo(str("║ Grosor: ", grosor, "mm"));
-echo("║ Fuente: Zainer Gotico-Antiqua                 ║");
+echo("║ Contenedor: rectángulo bordes redondeados      ║");
 echo("╚════════════════════════════════════════════════╝");
