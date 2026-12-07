@@ -6,7 +6,7 @@ After=network.target
 Type=simple
 # Ajusta User/WorkingDirectory si tu usuario o ruta son distintos
 User=pi
-WorkingDirectory=/home/pi/Kinkmatic
+WorkingDirectory=/home/pi/kinkmatic
 ExecStart=/usr/bin/python3 app.py
 Restart=on-failure
 RestartSec=3

@@ -4,7 +4,12 @@ set -euo pipefail
 
 USER_NAME="${SUDO_USER:-$USER}"
 HOME_DIR=$(eval echo "~$USER_NAME")
-APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+# Preferir ~/kinkmatic si existe; si no, el directorio del repo actual
+if [ -d "$HOME_DIR/kinkmatic" ]; then
+  APP_DIR="$HOME_DIR/kinkmatic"
+else
+  APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+fi
 SERVICE_PATH="/etc/systemd/system/kinkmatic.service"
 
 echo "Usuario: $USER_NAME"
