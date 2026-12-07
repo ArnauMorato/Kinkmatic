@@ -40,24 +40,23 @@ module racha(largo=12, grosor=1.6, curvatura=4) {
 }
 
 module simbolo_soplido() {
-    translate([lado/2 - 1, lado/2, grosor_base]) {
+    translate([lado/2 - 2.5, lado/2, grosor_base]) {
         // Origen del soplo (boca / punto)
         linear_extrude(grosor_relieve)
-            circle(d=4.2);
+            circle(d=4);
 
         // Tres rachas que salen hacia la derecha, abriéndose
         linear_extrude(grosor_relieve) {
-            translate([2.2, 4.2, 0])
-                rotate([0, 0, 18])
-                    racha(largo=11, grosor=1.7, curvatura=2.8);
+            translate([2.0, 3.6, 0])
+                rotate([0, 0, 16])
+                    racha(largo=9.5, grosor=1.6, curvatura=2.2);
 
-            translate([2.8, 0, 0])
-                rotate([0, 0, 0])
-                    racha(largo=12.5, grosor=1.9, curvatura=1.2);
+            translate([2.4, 0, 0])
+                racha(largo=10.5, grosor=1.8, curvatura=1.0);
 
-            translate([2.2, -4.2, 0])
-                rotate([0, 0, -18])
-                    racha(largo=11, grosor=1.7, curvatura=2.8);
+            translate([2.0, -3.6, 0])
+                rotate([0, 0, -16])
+                    racha(largo=9.5, grosor=1.6, curvatura=2.2);
         }
     }
 }
